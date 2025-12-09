@@ -20,7 +20,7 @@ export default function AuthView() {
     if (isSignUp) {
       const { error: signUpError } = await supabase.auth.signUp({ email, password })
       error = signUpError
-      if (!error) setMessage('Check your email for the confirmation link!')
+      if (!error) setMessage('Please check your email for the confirmation link!')
     } else {
       const { error: signInError } = await supabase.auth.signInWithPassword({ email, password })
       error = signInError
