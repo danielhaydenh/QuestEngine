@@ -93,7 +93,7 @@ const PlayView = ({ activeSession, activeCampaign, activeWorld, setActiveSession
       {/* MODIFIED: Removed D20 and D6 buttons, changed grid to fit remaining 2 buttons */}
       <div className="grid grid-cols-2 gap-2">
         <Button onClick={() => handleSystemAction("npc")} variant="outline" className="text-sm"><User className="w-4 h-4"/> Introduce an NPC</Button>
-        <Button onClick={() => handleSystemAction("twist")} variant="outline" className="text-sm"><Zap className="w-4 h-4"/> Add a Twist</Button>
+        <Button onClick={() => handleSystemAction("twist")} variant="outline" className="text-sm"><Zap className="w-4 h-4"/> Add Twist</Button>
       </div>
     </div>
   );
