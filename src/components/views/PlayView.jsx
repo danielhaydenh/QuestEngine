@@ -90,7 +90,8 @@ const PlayView = ({ activeSession, activeCampaign, activeWorld, setActiveSession
         <input type="text" value={inputVal} autoComplete="off" spellCheck="false" data-gramm="false" onChange={(e) => setInputVal(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleSend()} placeholder={activeSpeakerIds.length > 0 ? "What do they do?" : "Select characters first..."} className="flex-1 bg-transparent border-none text-white focus:ring-0 focus:outline-none placeholder:text-slate-500" />
         <Button onClick={handleSend} disabled={activeSpeakerIds.length === 0} className="!px-3 !py-1.5"><Send className="w-5 h-5"/></Button>
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      {/* MODIFIED: Removed D20 and D6 buttons, changed grid to fit remaining 2 buttons */}
+      <div className="grid grid-cols-2 gap-2">
         <Button onClick={() => handleSystemAction("npc")} variant="outline" className="text-sm"><User className="w-4 h-4"/> NPC</Button>
         <Button onClick={() => handleSystemAction("twist")} variant="outline" className="text-sm"><Zap className="w-4 h-4"/> Twist</Button>
       </div>
