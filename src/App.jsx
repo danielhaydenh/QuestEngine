@@ -17,7 +17,7 @@ import OverviewView from './components/views/OverviewView';
 import CampaignManagerView from './components/views/CampaignManagerView';
 import CampaignGenView from './components/views/CampaignGenView';
 import CharacterView from './components/views/CharacterView';
-import AuthView from './components/views/AuthView'; // Import the new Auth View
+import AuthView from './components/views/AuthView'; // Ensure this path matches your file structure
 
 export default function TTRPGApp() {
   const [session, setSession] = useState(null);
@@ -105,7 +105,9 @@ export default function TTRPGApp() {
     // 2. Now it is safe to sign out
     await supabase.auth.signOut();
     setWorlds([]); // Clear local data
-    }
+    setSession(null);
+    setActiveWorldId(null);
+  }
 
 
   const activeWorld = worlds.find(w => w.id === activeWorldId) || null;
@@ -122,18 +124,44 @@ export default function TTRPGApp() {
 
   const startListening = () => { const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { alert("Speech not supported."); return; } const r = new SR(); r.lang = 'en-US'; r.onstart = () => setIsListening(true); r.onresult = (e) => setInputVal(e.results[0][0].transcript); r.onend = () => setIsListening(false); r.start(); };
 
+  // --- AI LOGIC WITH MEMORY INJECTION ---
   const callAI = async (prompt, contextLogs) => {
      if (!apiKey) return null;
      setIsWaitingForAI(true);
      try {
        const worldContext = `World: ${activeWorld.name} (${activeWorld.system}). Campaign: ${activeCampaign.name}. Genre: ${activeCampaign.params.genre}. Tone: ${activeCampaign.params.tone}. Setting: ${activeCampaign.params.setting}.`;
+       
+       // Inject Memory Summary here
+       const memory = activeCampaign.ai_summary || "The adventure begins.";
+       
        const partyContext = activeWorld.characters.map(c => {
          let details = `${c.name} (${c.playerName || 'Player'}): ${c.concept || 'Unknown Character'}. Bio: ${c.notes || 'Unknown'}.`;
          if (c.stats) details += ` Stats: ${Object.entries(c.stats).map(([k,v]) => `${k}:${v}`).join(', ')}. HP: ${c.hp}/${c.maxHp}. Inventory: ${c.inventory.join(', ')}`;
          return details;
        }).join('\n');
+       
        const chatHistory = contextLogs.filter(l => !l.hidden).slice(-8).map(l => `${l.type === 'user' ? 'Player' : 'GM'}: ${l.text}`).join("\n");
-       const systemPrompt = `You are the Game Master (GM) for a TTRPG. ${worldContext} THE PARTY: ${partyContext} INSTRUCTIONS: 1. Address players by their Character Name. 2. If a player takes damage or heals, append this command at the very end: [[HP:CharacterName:NewTotal]]. Example: [[HP:Garrett:10]]. 3. Keep responses concise and narrative. Use bold (**text**) for emphasis and italics (*text*) for thoughts/actions. 4. Ask for dice rolls when outcomes are uncertain. 5. If asked for a RECAP, summarize the session logs. 6. If asked for STATS or INVENTORY, list them based on the provided character context. 7. If the user input is a dice roll result (e.g., "Rolled D20: 15"), interpret the outcome based on the character's stats and the current situation. 8. NPC GENERATION: When asked for an NPC, weave them into the scene. Describe looks, mannerisms, and secret motivations. Make them feel alive. Don't just list stats. 9. TWIST GENERATION: When asked for a Twist, shift the narrative tone. Introduce urgent threats, environmental hazards, or shocking reveals. Describe the impact and sensory details. CHAT HISTORY: ${chatHistory} PLAYER INPUT: ${prompt}`;
+       
+       const systemPrompt = `You are the Game Master (GM) for a TTRPG. 
+       
+       [STORY SO FAR]: "${memory}"
+       
+       [WORLD CONTEXT]: ${worldContext} 
+       [THE PARTY]: ${partyContext} 
+       
+       INSTRUCTIONS: 
+       1. Address players by their Character Name. 
+       2. If a player takes damage or heals, append this command at the very end: [[HP:CharacterName:NewTotal]]. Example: [[HP:Garrett:10]]. 
+       3. Keep responses concise and narrative. Use bold (**text**) for emphasis and italics (*text*) for thoughts/actions. 
+       4. Ask for dice rolls when outcomes are uncertain. 
+       5. If asked for a RECAP, summarize the session logs. 
+       6. If asked for STATS or INVENTORY, list them based on the provided character context. 
+       7. If the user input is a dice roll result (e.g., "Rolled D20: 15"), interpret the outcome based on the character's stats and the current situation. 
+       8. NPC GENERATION: When asked for an NPC, weave them into the scene. Describe looks, mannerisms, and secret motivations. Make them feel alive. Don't just list stats. 
+       9. TWIST GENERATION: When asked for a Twist, shift the narrative tone. Introduce urgent threats, environmental hazards, or shocking reveals. Describe the impact and sensory details. 
+       
+       CHAT HISTORY: ${chatHistory} 
+       PLAYER INPUT: ${prompt}`;
        
        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {         method: 'POST',
          headers: { 'Content-Type': 'application/json' },
