@@ -135,8 +135,7 @@ export default function TTRPGApp() {
        const chatHistory = contextLogs.filter(l => !l.hidden).slice(-8).map(l => `${l.type === 'user' ? 'Player' : 'GM'}: ${l.text}`).join("\n");
        const systemPrompt = `You are the Game Master (GM) for a TTRPG. ${worldContext} THE PARTY: ${partyContext} INSTRUCTIONS: 1. Address players by their Character Name. 2. If a player takes damage or heals, append this command at the very end: [[HP:CharacterName:NewTotal]]. Example: [[HP:Garrett:10]]. 3. Keep responses concise and narrative. Use bold (**text**) for emphasis and italics (*text*) for thoughts/actions. 4. Ask for dice rolls when outcomes are uncertain. 5. If asked for a RECAP, summarize the session logs. 6. If asked for STATS or INVENTORY, list them based on the provided character context. 7. If the user input is a dice roll result (e.g., "Rolled D20: 15"), interpret the outcome based on the character's stats and the current situation. 8. NPC GENERATION: When asked for an NPC, weave them into the scene. Describe looks, mannerisms, and secret motivations. Make them feel alive. Don't just list stats. 9. TWIST GENERATION: When asked for a Twist, shift the narrative tone. Introduce urgent threats, environmental hazards, or shocking reveals. Describe the impact and sensory details. CHAT HISTORY: ${chatHistory} PLAYER INPUT: ${prompt}`;
        
-       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
-         method: 'POST',
+       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {         method: 'POST',
          headers: { 'Content-Type': 'application/json' },
          body: JSON.stringify({ contents: [{ parts: [{ text: systemPrompt }] }] })
        });
