@@ -214,36 +214,37 @@ export default function TTRPGApp() {
   };
   
   const handleSystemAction = (actionType, payload) => {
-      if (actionType === 'roll') {
-          const { sides, speakers } = payload;
-          let message = "";
-          if (speakers && speakers.length > 0) {
-              const results = speakers.map(id => {
-                  const charName = activeWorld.characters.find(c => c.id === id)?.name || "Unknown";
-                  const result = Math.floor(Math.random() * sides) + 1;
-                  return `${charName} rolled D${sides}: ${result}`;
-              });
-              message = results.join(". ");
-          } else {
-               const result = Math.floor(Math.random() * sides) + 1;
-               message = `GM rolled D${sides}: ${result}`;
-          }
-          askOracle(message, true); 
-      } else if (actionType === 'npc') {
-          if (apiKey) {
-              askOracle("System Request: Generate a fully fleshed-out NPC. Describe their appearance, current action, distinct personality, and why they are here. Do not just list stats. Make it immersive.", true, true);
-          } else {
-              generateNPC();
-          }
-      } else if (actionType === 'twist') {
-          if (apiKey) {
-              askOracle("System Request: Generate a dramatic plot twist. Describe the sudden event, the sensory details (sound, sight, smell), and how it immediately threatens or changes the party's situation.", true, true);
-          } else {
-              const twist = randArr(TWIST_IDEAS);
-              addLog('system', `Twist: ${twist}`);
-          }
-      }
-  };
+    if (actionType === 'roll') {
+        const { sides, speakers } = payload;
+        let message = "";
+        if (speakers && speakers.length > 0) {
+            const results = speakers.map(id => {
+                const charName = activeWorld.characters.find(c => c.id === id)?.name || "Unknown";
+                const result = Math.floor(Math.random() * sides) + 1;
+                return `${charName} rolled D${sides}: ${result}`;
+            });
+            message = results.join(". ");
+        } else {
+             const result = Math.floor(Math.random() * sides) + 1;
+             message = `GM rolled D${sides}: ${result}`;
+        }
+        askOracle(message, true); 
+    } else if (actionType === 'npc') {
+        if (apiKey) {
+            askOracle("System Request: Generate a new NPC entering the scene right now. They must fit the current location. Describe their appearance, their immediate action, and their hidden agenda. Do not just list stats.", true, true);
+        } else {
+            generateNPC();
+        }
+    } else if (actionType === 'twist') {
+        if (apiKey) {
+            // UPDATED PROMPT: Forces AI to read context first
+            askOracle("System Request: Analyze the current scene and activity. unexpected event that logically fits the environment (e.g., if in a tavern, a brawl; if in a dungeon, a cave-in; if social, a betrayal). 1. Describe the event vividly. 2. Explain how the stakes have just raised. 3. End by asking: 'How do you react?'", true, true);
+        } else {
+            const twist = randArr(TWIST_IDEAS);
+            addLog('system', `Twist: ${twist}`);
+        }
+    }
+};
 
   const rollDice = (sides) => { const r = Math.floor(Math.random() * sides) + 1; setDiceResult({ value: r, sides }); setTimeout(() => setDiceResult(null), 3000); };
   const generateNPC = () => { const d = randArr(NPC_DESCRIPTORS); const r = randArr(NPC_ROLES); const n = randArr(FIRST_NAMES); addLog('system', `You encounter ${n}, a ${d} ${r} who seems to be watching you closely.`); };
