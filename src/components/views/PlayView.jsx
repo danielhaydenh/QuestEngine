@@ -91,8 +91,6 @@ const PlayView = ({ activeSession, activeCampaign, activeWorld, setActiveSession
         <Button onClick={handleSend} disabled={activeSpeakerIds.length === 0} className="!px-3 !py-1.5"><Send className="w-5 h-5"/></Button>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <Button onClick={() => handleSystemAction("roll", { sides: 20, speakers: activeSpeakerIds })} variant="secondary" className="text-sm"><Dices className="w-4 h-4"/> D20</Button>
-        <Button onClick={() => handleSystemAction("roll", { sides: 6, speakers: activeSpeakerIds })} variant="secondary" className="text-sm"><Dices className="w-4 h-4"/> D6</Button>
         <Button onClick={() => handleSystemAction("npc")} variant="outline" className="text-sm"><User className="w-4 h-4"/> NPC</Button>
         <Button onClick={() => handleSystemAction("twist")} variant="outline" className="text-sm"><Zap className="w-4 h-4"/> Twist</Button>
       </div>
