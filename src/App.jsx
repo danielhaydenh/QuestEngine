@@ -95,9 +95,17 @@ export default function TTRPGApp() {
   }, [worlds, session]);
 
   const handleLogout = async () => {
+    // 1. Force a final save before leaving
+    if (session && worlds.length > 0) {
+      await supabase
+        .from('saved_games')
+        .upsert({ user_id: session.user.id, game_data: worlds }, { onConflict: 'user_id' })
+    }
+
+    // 2. Now it is safe to sign out
     await supabase.auth.signOut();
-    setWorlds([]); // Clear local data on logout
-  }
+    setWorlds([]); // Clear local data
+    }
 
 
   const activeWorld = worlds.find(w => w.id === activeWorldId) || null;
